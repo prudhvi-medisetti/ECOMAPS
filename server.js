@@ -6,7 +6,7 @@ import path from 'node:path';
 import { optimize, osrmProvider, InputError, RoutingError } from './src/optimizer.js';
 import { canReadBusinessSustainability, canWriteBusinessTrip } from './src/analytics.js';
 import { calculateVehicleImpact, compareRouteImpact, validateVehicleProfile } from './dist/economics.js';
-const mode = process.env.APP_MODE || 'demo',
+const mode = process.env.APP_MODE || (process.env.VERCEL ? 'firebase' : 'demo'),
   port = Number(process.env.PORT || 8000),
   root = fileURLToPath(new URL('./dist/', import.meta.url)),
   mapLibreRoot = fileURLToPath(new URL('./node_modules/maplibre-gl/dist/', import.meta.url)),
@@ -37,11 +37,15 @@ if (mode === 'firebase') {
     !config.appId
   ) setupRequired = true;
   else {
-    const { initializeApp, applicationDefault } = await import('firebase-admin/app');
+    const { initializeApp, applicationDefault, cert } = await import('firebase-admin/app');
     const { getAuth } = await import('firebase-admin/auth');
     const firestore = await import('firebase-admin/firestore');
     try {
-      const app = initializeApp({ credential: applicationDefault(), projectId: config.projectId });
+      const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+      const credential = serviceAccount
+        ? cert(JSON.parse(serviceAccount))
+        : applicationDefault();
+      const app = initializeApp({ credential, projectId: config.projectId });
       auth = getAuth(app);
       db = firestore.getFirestore(app);
       FieldValue = firestore.FieldValue;
@@ -50,9 +54,9 @@ if (mode === 'firebase') {
       firebaseAuthVerified = true;
       await db.collection('_health').limit(1).get();
       firestoreVerified = true;
-    } catch (error) {
+    } catch {
       setupRequired = true;
-      console.error('Firebase Admin initialization failed:', error.message);
+      console.error('Firebase Admin initialization failed; verify the server-side credential configuration.');
     }
   }
 }
@@ -420,7 +424,7 @@ async function rejectBusiness(businessId, adminUid, reason) {
   await audit('business.rejected', adminUid, businessId, { status: 'rejected', reason });
   return result;
 }
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -1251,7 +1255,11 @@ const server = http.createServer(async (req, res) => {
         error: status === 500 ? 'Server operation failed. See server logs.' : e.message,
       });
   }
-});
-server.listen(port, mode === 'demo' || setupRequired ? '127.0.0.1' : '0.0.0.0', () =>
-  console.log(`EcoRoute ${mode} running at http://localhost:${port}`),
-);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const server = http.createServer(handleRequest);
+  server.listen(port, mode === 'demo' || setupRequired ? '127.0.0.1' : '0.0.0.0', () =>
+    console.log(`EcoRoute ${mode} running at http://localhost:${port}`),
+  );
+}

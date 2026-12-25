@@ -41,6 +41,8 @@ function routeFeatures(legs, rider) {
 export class City {
   constructor(container, update, maplibregl = globalThis.maplibregl) {
     if (!maplibregl?.Map) throw Error('MapLibre GL JS did not initialize.');
+    if (typeof maplibregl.supported === 'function' && !maplibregl.supported())
+      throw Error('WebGL is unavailable or disabled in this browser. Enable hardware acceleration to view the map.');
     this.container = container;
     this.update = update;
     this.padding = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -60,8 +62,8 @@ export class City {
     this.map = new maplibregl.Map({
       container,
       style: MAP_STYLES.standard.url,
-      center: [0, 0],
-      zoom: 16,
+      center: [77.63881, 12.970105],
+      zoom: 12,
       bearing: -14,
       pitch: 0,
       maxPitch: 75,

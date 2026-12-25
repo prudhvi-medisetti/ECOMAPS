@@ -2277,6 +2277,10 @@ async function requestInitialLocation() {
     return;
   }
   gpsStatus('Requesting permission for a one-time current-location fix…');
+  const pendingPermissionTimer = setTimeout(() => {
+    if (!idleLocation)
+      gpsStatus('Location permission is pending. The map remains available at its default location.', 'pending');
+  }, 8000);
   try {
     const position = await new Promise((resolve, reject) =>
       navigator.geolocation.getCurrentPosition(
@@ -2301,6 +2305,8 @@ async function requestInitialLocation() {
     map.invalidate();
   } catch (error) {
     gpsStatus(error.message, 'error');
+  } finally {
+    clearTimeout(pendingPermissionTimer);
   }
 }
 async function gpsChoice(index) {

@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "watch": "node --watch --env-file-if-exists=.env server.js",
-    "test": "node --test test/analytics.test.js test/delivery.test.js test/economics-motion.test.js test/environment.test.js test/gps.test.js test/map.test.js test/optimizer.test.js test/server.test.js test/voice.test.js",
+    "vercel-build": "node scripts/vercel-build.js",
+    "test": "node --test test/analytics.test.js test/delivery.test.js test/economics-motion.test.js test/environment.test.js test/gps.test.js test/map.test.js test/optimizer.test.js test/server.test.js test/vercel.test.js test/voice.test.js",
     "test:rules": "firebase emulators:exec --only firestore --project maps-8d189 \"node --test rules-tests/firestore.rules.test.js\""
   },
   "dependencies": {

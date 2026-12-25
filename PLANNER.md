@@ -23,7 +23,7 @@ Road mode requests a real OSRM distance/duration matrix and route geometry; it s
 1. Create a separate project at https://console.firebase.google.com/ and register a Web app. Copy the Firebase web config fields into `.env` (API key, auth domain, project ID, app ID). Do NOT reuse an unrelated Firebase project's rules.
 2. Authentication → Sign-in method → Google → Enable, select support email. Authentication → Settings → Authorized domains → add `localhost` if absent and your final HTTPS deployment hostname when applicable.
 3. Firestore Database → Create database → choose your region → production mode. Under Rules, publish the supplied `firestore.rules` in this dedicated project. Direct client access is intentionally denied; all database writes are through backend Admin SDK.
-4. Project settings → Service accounts → Generate new private key. Store the JSON in a secure folder outside the project (e.g. `C:/Users/YourName/.secrets/ecoroute-service-account.json`). Never put this file in dist/, Git, or send it to anyone. On Google Cloud production use an attached least-privilege service account and Application Default Credentials rather than a key file.
+4. For local development, use Application Default Credentials. A deployed Vercel function cannot see your local ADC directory. If your organization permits service-account keys, supply the JSON only as Vercel's server-side Sensitive environment variable `FIREBASE_SERVICE_ACCOUNT_JSON`; never put it in Git, `dist/`, a `VITE_` variable, or browser configuration. If key creation is prohibited, host the Admin SDK API on a Google Cloud runtime with an attached least-privilege service identity and proxy `/api` to that backend instead.
 5. Edit `.env`:
 
 ```dotenv
@@ -36,6 +36,8 @@ FIREBASE_APP_ID=your-web-app-id
 GOOGLE_APPLICATION_CREDENTIALS=C:/Users/YourName/.secrets/ecoroute-service-account.json
 OSRM_URL=https://router.project-osrm.org
 ```
+
+For Vercel, set `APP_MODE=firebase` and the Firebase web variables in Project Settings → Environment Variables. Configure `FIREBASE_SERVICE_ACCOUNT_JSON` only as a server-side Sensitive secret when allowed by your organization; do not set the local `GOOGLE_APPLICATION_CREDENTIALS` path there. Add the deployment hostname under Firebase Authentication → Settings → Authorized domains. The repository's `vercel.json` builds the `dist/` app and vendor files into `public/`, and `api/[...path].js` serves same-origin backend routes. The map starts centered on Bengaluru if geolocation is pending or denied.
 
 6. Install backend dependency and run:
 
@@ -99,7 +101,7 @@ Food, courier and traveller sequencing are manual route-planning demonstrations;
 
 Firebase mode currently authenticates users and stores their saved route analyses under `users/{uid}/routes`; it does not persist separate order, profile, preference or GPS-session collections. Configure and test your own Firebase credentials before using persistent mode.
 
-OSRM demo endpoint is for reasonable non-commercial low-volume use; it has no SLA and may reject requests. Route coordinates are sent to the configured routing provider. For real customers, configure your own OSRM or an authorized provider, review privacy, obtain permission for actual addresses, configure HTTPS, rate limits at an ingress, monitoring, backups, IAM, retention and load testing. Set NODE_ENV=production and APP_MODE=firebase; demo is blocked in production. Deploy as a long-lived Node server with secure secrets and one instance initially (short-lived analysis cache is in-memory); use a shared cache and distributed rate limiting for multiple replicas. Configure Firebase authorized deployment domain. The Node.js backend runs locally. The published static edition uses browser storage instead. External map tiles require internet; respect OSM tile usage policy. No guarantee of production readiness without integration and security review.
+OSRM demo endpoint is for reasonable non-commercial low-volume use; it has no SLA and may reject requests. Route coordinates are sent to the configured routing provider. For real customers, configure your own OSRM or an authorized provider, review privacy, obtain permission for actual addresses, configure HTTPS, rate limits at an ingress, monitoring, backups, IAM, retention and load testing. Set `NODE_ENV=production` and `APP_MODE=firebase`; demo is blocked in production. Vercel uses serverless functions and requires Firebase Admin credentials available to that runtime; local ADC is not uploaded or assumed. In-memory analysis and rate-limit state is per function instance. External map tiles require internet; respect OSM tile usage policy. No guarantee of production readiness without integration and security review.
 
 References: https://project-osrm.org/docs/ ; https://firebase.google.com/docs/auth/admin/verify-id-tokens ; https://firebase.google.com/docs/firestore/security/get-started ; https://operations.osmfoundation.org/policies/tiles/
 
