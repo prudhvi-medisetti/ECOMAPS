@@ -1,0 +1,24 @@
+{
+  "name": "ecoroute-drive",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "watch": "node --watch --env-file-if-exists=.env server.js",
+    "test": "node --test test/analytics.test.js test/delivery.test.js test/economics-motion.test.js test/environment.test.js test/gps.test.js test/map.test.js test/optimizer.test.js test/server.test.js test/voice.test.js",
+    "test:rules": "firebase emulators:exec --only firestore --project maps-8d189 \"node --test rules-tests/firestore.rules.test.js\""
+  },
+  "dependencies": {
+    "cesium": "1.148.1",
+    "firebase-admin": "^13.0.0",
+    "maplibre-gl": "^6.23.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1"
+  }
+}

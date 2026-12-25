@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>EcoRoute · Delivery navigation</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+<link rel="stylesheet" href="drive.css">
+<script type="importmap">{"imports":{"maplibre-gl":"/vendor/maplibre-gl/maplibre-gl.mjs"}}</script>
+<script type="module">
+ import * as maplibre from 'maplibre-gl';
+ window.maplibregl = maplibre;
+ import('./drive.js?v=20261225-greedy');
+</script>
+</head>
+<body>
+<main id="scene">
+ <div id="city" role="application" aria-label="Interactive OpenStreetMap. Drag to move, pinch or use the zoom controls."></div>
+ <div id="markers">
+ <div id="accuracyHalo" aria-hidden="true"></div>
+  <button class="driver" id="rider" aria-label="Show starting point"><i data-icon="nav"></i></button>
+  <button class="marker restaurant" id="restaurant" aria-label="Show restaurant"><i data-icon="fork"></i><span id="restaurantName"></span></button>
+  <button class="marker home" id="house" aria-label="Show drop-off building"><i data-icon="home"></i><span id="houseName"></span></button>
+  <div id="waypoints" aria-label="Trip destinations"></div>
+  <div id="candidate" hidden></div>
+ </div>
+ <div class="glass" id="tools">
+  <button id="dimension" aria-label="Toggle 2D or 3D map" aria-pressed="true">3D</button>
+  <button id="sound" title="Mute voice" aria-label="Mute voice" data-icon="sound"></button>
+  <button id="compass" title="Face north" aria-label="Face north"><span>N</span><b></b></button>
+ </div>
+ <div id="mapLayers" class="glass">
+  <button id="layersButton" type="button" aria-label="Choose map style" aria-expanded="false">Layers</button>
+  <div id="mapLayerPanel">
+   <strong class="map-panel-title">Map layers</strong>
+   <div class="map-style-grid" role="radiogroup" aria-label="Map style">
+    <button class="map-style-card" type="button" data-map-style="standard" aria-pressed="true">
+     <span class="style-preview preview-standard" aria-hidden="true"><i></i><b></b></span>
+     <span class="style-card-copy"><strong>Standard Map</strong><small>Clean 2D navigation</small></span>
+     <span class="style-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="map-style-card" type="button" data-map-style="detailed" aria-pressed="false">
+     <span class="style-preview preview-detailed" aria-hidden="true"><i></i><b></b><em></em></span>
+     <span class="style-card-copy"><strong>Detailed Streets</strong><small>Footpaths, buildings and places</small></span>
+     <span class="style-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="map-style-card" type="button" data-map-style="buildings3d" aria-pressed="false">
+     <span class="style-preview preview-buildings" aria-hidden="true"><i></i><b></b><em></em></span>
+     <span class="style-card-copy"><strong>3D Buildings</strong><small>OSM footprints and height tags</small></span>
+     <span class="style-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="map-style-card" type="button" data-map-style="night" aria-pressed="false">
+     <span class="style-preview preview-night" aria-hidden="true"><i></i><b></b></span>
+     <span class="style-card-copy"><strong>Night Mode</strong><small>High-contrast dark map</small></span>
+     <span class="style-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="map-style-card" type="button" data-map-style="terrain" aria-pressed="false">
+     <span class="style-preview preview-terrain" aria-hidden="true"><i></i><b></b><em></em></span>
+     <span class="style-card-copy"><strong>3D Terrain</strong><small>Public elevation data · coverage varies</small></span>
+     <span class="style-check" aria-hidden="true">✓</span>
+    </button>
+   </div>
+   <div id="buildingLegend" aria-label="Building height legend" hidden>
+    <span><i class="height-recorded"></i>OSM recorded height</span>
+    <span><i class="height-estimated"></i>Estimated height</span>
+    <small>Footprints and height tags vary by area; estimates are not surveyed.</small>
+   </div>
+   <div id="mapStyleStatus" role="status" aria-live="polite"></div>
+  </div>
+ </div>
+ <div id="side">
+  <div class="glass zoom"><button id="plus" aria-label="Zoom in" data-icon="plus"></button><button id="minus" aria-label="Zoom out" data-icon="minus"></button></div>
+  <button id="fit" class="glass" title="Fit route" aria-label="Fit route" data-icon="fit"></button>
+  <button id="locate" class="glass" title="Use GPS location" aria-label="Use GPS location" data-icon="locate"></button>
+ </div>
+ <header class="glass" id="brand"><img src="logo.svg" width="36" height="36" alt=""><strong>EcoRoute</strong><button id="planTrip" class="trip-launch">Plan a Trip</button><button id="menu" data-icon="menu" aria-label="Menu"></button></header>
+ <div id="stack" data-sheet-state="expanded">
+  <button id="sheetHandle" type="button" aria-label="Expand route sheet" aria-expanded="true"><span></span></button>
+  <section id="stops" class="glass">
+   <div class="heading"><h1 id="stopsTitle">Delivery route</h1><button class="link" id="edit"><i data-icon="edit"></i>Edit</button></div>
+   <div id="stopList"></div>
+   <div class="route-options">
+    <button id="profile"></button>
+    <button id="routeInfo"><i data-icon="road"></i>Shortest route</button>
+   </div>
+  </section>
+  <section id="summary" class="glass">
+   <div class="summary-top"><span id="source">Sample delivery</span><button id="steps" class="link"><i data-icon="list"></i>Steps</button></div>
+   <div class="stats"><div><strong id="mins">—</strong><small>Travel time</small></div><div><strong id="km">—</strong><small>Distance</small></div><div><strong id="eta">—</strong><small>Arrival</small></div></div>
+   <div id="problem" role="alert" hidden></div>
+   <div class="route-compare-actions">
+    <button id="optimizeRoute" class="secondary" type="button" disabled>Optimize Route</button>
+    <button id="compareRoutes" class="secondary" type="button">Compare routes</button>
+    <button id="vehicleSettings" class="secondary" type="button">Vehicle & energy</button>
+   </div>
+   <section id="greedyResults" class="greedy-results" hidden aria-label="Greedy Route Optimization results">
+    <div class="greedy-heading"><strong>Greedy Route Optimization</strong><small id="greedySource"></small></div>
+    <div class="greedy-sequences"><div><b>Original</b><span id="greedyOriginalSequence"></span></div><div><b>Greedy</b><span id="greedyOptimizedSequence"></span></div></div>
+    <div id="greedyMetrics" class="greedy-metrics"></div>
+    <small class="greedy-disclaimer">Nearest-neighbour is a heuristic, not a guarantee of the globally shortest route. Grey = original; green = greedy.</small>
+   </section>
+   <section id="routeComparison" hidden aria-label="Route comparison">
+    <div class="route-comparison-heading"><strong>Available road routes</strong><small id="comparisonBaseline"></small></div>
+    <div id="comparisonWarning" role="status"></div>
+    <div id="routeChoiceCards" class="route-choice-list"></div>
+    <div class="assistant-card">
+     <div><strong>EcoRoute assistant</strong><small>Answers from these route estimates, not live traffic data.</small></div>
+     <div class="assistant-prompts">
+      <button type="button" data-eco-question="Which route saves more fuel?">Fuel</button>
+      <button type="button" data-eco-question="Which route produces less carbon dioxide?">CO₂</button>
+      <button type="button" data-eco-question="How much money will I save?">Cost</button>
+     </div>
+     <form id="ecoQuestionForm">
+      <input id="ecoQuestion" type="text" maxlength="180" placeholder="Ask about these routes" aria-label="Ask about route savings">
+      <button class="primary" type="submit">Ask</button>
+     </form>
+     <p id="ecoAnswer" role="status" aria-live="polite"></p>
+    </div>
+   </section>
+   <section id="tripResults" hidden><div id="tripModeLabel"></div><div id="tripSequence"></div><div id="tripMetrics"></div><div id="tripComparison"></div><div class="trip-results-actions"><button id="profitSetup" class="secondary">Set earnings and expenses</button><button id="downloadReport" class="secondary">Download PDF</button><button id="downloadCsvReport" class="secondary">Download CSV</button></div></section>
+   <button id="start" class="primary full" disabled><i data-icon="locate"></i>Start navigation</button>
+   <button id="preview" class="link full" disabled><i data-icon="play"></i>Preview route</button>
+  </section>
+ </div>
+ <button id="peek" class="glass" aria-label="Open 3D drop-off view"><span class="mini"><i data-icon="cube"></i></span><span>3D drop-off view</span><i data-icon="next"></i></button>
+ <div id="guidance" hidden>
+  <section id="direction" class="glass"><button id="repeat" aria-label="Repeat instruction"></button><div><strong id="turnDistance"></strong><div id="turnText"></div></div></section>
+  <section id="drivePanel" class="glass"><div class="heading"><span id="liveTag"></span><div class="drive-controls"><button class="link" id="insightsToggle" aria-expanded="false">Journey Insights</button><button class="link" id="navSteps">Steps</button></div></div><button id="here" aria-label="Where am I? Speak current location"><i data-icon="sound"></i><span id="streetNow">Current road</span><small>Where am I?</small></button><h2 id="nextStop"></h2><div id="remaining"></div><div class="nav-metrics"><span>Travelled <b id="travelled">0 m</b></span><span>Journey left <b id="journeyRemaining">—</b></span></div><section id="insightsPanel" class="insights" hidden><div class="insight-grid"><div>Total distance<strong id="insightDistance">—</strong></div><div>Time remaining<strong id="insightTime">—</strong></div><div>Money saved<strong id="insightSavings">Enter costs</strong></div><div>Fuel saved<strong id="insightFuelSaved">Enter costs</strong></div><div id="profitInsight"><span id="insightProfitLabel">Estimated profit</span><strong id="insightProfit">Enter earnings and costs</strong></div><div id="completedInsight"><span id="insightCompletedLabel">Completed orders</span><strong id="insightCompleted">0 / 0</strong></div><div id="pendingInsight"><span id="insightPendingLabel">Pending orders</span><strong id="insightPending">0</strong></div><div>Current location<strong id="insightLocation">—</strong></div><div>Speed / accuracy<strong id="insightMotion">—</strong></div><div>Fuel consumed<strong id="insightFuel">—</strong></div><div>Expenses to date<strong id="insightRunningCosts">Enter costs</strong></div><div>Projected expenses<strong id="insightExpenses">Enter costs</strong></div><div>Confirmed earnings<strong id="insightEarnings">Enter earnings</strong></div></div><div class="insight-actions"><button id="editEconomics" class="secondary">Edit estimates</button><button id="insightReport" class="secondary">Download PDF</button><button id="insightCsv" class="secondary">Download CSV</button></div><div id="insightNote" role="status"></div></section><div class="track"><div id="progress"></div></div><div id="navNote"></div><div class="actions"><button id="end">End</button><button id="pause" data-icon="pause" aria-label="Pause preview"></button><button id="action" class="primary"></button></div></section>
+ </div>
+ <section id="inspect" class="glass sheet" hidden>
+  <div class="heading"><h2>Drop-off view</h2><button id="closeHome" aria-label="Close drop-off view" data-icon="close"></button></div>
+  <strong id="homeTitle"></strong><p id="footprint"></p><p id="homeNote"></p><small id="exact"></small>
+  <div class="actions"><button id="rotate"><i data-icon="rotate"></i>Rotate</button><button id="fine" class="primary">Adjust pin</button></div>
+ </section>
+ <section id="picker" class="glass sheet" hidden><h2 id="pickLabel">Place pin</h2><p>Move the map under the crosshair or tap the entrance.</p><small id="pinPosition"></small><div class="actions"><button id="cancelPin">Cancel</button><button id="placePin" class="primary">Use this pin</button></div></section>
+ <div id="mapStatus" hidden></div><div id="toast" role="status" hidden></div>
+ <div id="gpsStatus" class="glass" role="status" aria-live="polite" data-state="pending">Requesting location permission…</div>
+ <div class="credit"><a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Terrain © Mapzen/AWS</div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="heading"><h2 id="modalTitle"></h2><button id="dismiss" aria-label="Close" data-icon="close"></button></div><div id="context"></div></dialog>
+<noscript>Enable JavaScript to use EcoRoute.</noscript>
+</body></html>

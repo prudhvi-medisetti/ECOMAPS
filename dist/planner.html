@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>EcoRoute | Intelligent logistics</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <button id="sidebarBackdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="/">
+        <span class="logo">↗</span>
+        <span>eco<span class="green">route.</span><small>INTELLIGENT LOGISTICS</small></span>
+      </a>
+      <div class="workspace"><span class="avatar">E</span><div><b>EcoRoute Workspace</b><small>Operations platform</small></div></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a href="/" class="nav-link">Delivery navigation</a>
+        <button data-page="overview" class="active">▦ <span>Overview</span></button>
+        <button data-page="planner">⌁ <span>Route planner</span></button>
+        <button data-page="history">▤ <span>Route history</span></button>
+        <button data-page="impact">◉ <span>Carbon analytics</span></button>
+        <button data-page="algorithm">∑ <span>Greedy algorithm</span></button>
+      </nav>
+      <div class="nav-label">RESOURCES</div>
+      <nav><button data-page="method">◇ <span>Methodology</span></button></nav>
+      <div class="side-bottom">
+        <div class="mini-eco">✳<strong>Smarter miles.<br>Cleaner planet.</strong><small>Make every kilometer count.</small></div>
+        <span id="connection" class="status">● Connecting</span>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <button id="mobileMenuButton" class="mobile-menu" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+        <a class="mobile-brand" href="/" aria-label="EcoRoute home"><span class="logo">↗</span><strong>EcoRoute</strong></a>
+        <div class="crumb">Workspace <span>/</span> <b id="crumb">Overview</b></div>
+        <div class="header-right"><span class="pill" id="modeLabel">Connecting</span><button class="outline" id="businessButton" hidden>Register business</button><button class="outline" id="adminButton" hidden>Approvals</button><button class="outline" id="authButton">Sign in</button></div>
+      </header>
+      <div id="notice" class="notice" hidden></div>
+      <section id="overview" class="page">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">SUSTAINABLE TRANSPORTATION / OPERATIONS</div>
+            <h1>Good routes.<br><em>Better impact.</em></h1>
+            <p>Plan smarter journeys, reduce unnecessary travel and measure the environmental impact of every route.</p>
+            <button class="primary" data-go="planner">Plan a route ↗</button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 420 210">
+              <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#d6e8d9"/></pattern></defs>
+              <rect width="420" height="210" fill="url(#grid)"/>
+              <path d="M-20 145C60 115 57 45 126 59S185 170 255 120 350 30 440 73" stroke="#b7cec0" stroke-width="26" fill="none"/>
+              <path d="M-20 145C60 115 57 45 126 59S185 170 255 120 350 30 440 73" stroke="#f8fbf6" stroke-width="18" fill="none"/>
+              <path d="M70 115L126 59 255 120 339 53" stroke="#147849" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="8 6"/>
+              <g fill="#147849" stroke="white" stroke-width="4"><circle cx="70" cy="115" r="9"/><circle cx="126" cy="59" r="9"/><circle cx="255" cy="120" r="9"/><circle cx="339" cy="53" r="9"/></g>
+            </svg>
+            <div class="float"><span class="green">●</span> Route intelligence <b>Active</b></div>
+          </div>
+        </div>
+        <div class="section-head">
+          <div><div class="eyebrow">YOUR WORKSPACE</div><h2>Operational overview</h2></div>
+          <small>Saved routes · up to latest 100</small>
+        </div>
+        <div id="summary" class="stats"></div>
+        <div class="split">
+          <article class="panel"><div class="section-head"><h2>Recent routes</h2><button class="link" data-go="history">View all →</button></div><div id="recent"></div></article>
+          <article class="panel">
+            <div class="eyebrow">ALGORITHM ENGINE</div>
+            <h2>Constraint-aware greedy routing</h2>
+            <p>Select the next feasible stop using road distance, time, priority and deadline information. Pickup-before-delivery dependencies are enforced.</p>
+            <div class="method-steps"><span>01 · Build road distance/time matrix</span><span>02 · Select the lowest-cost feasible stop</span><span>03 · Compare against the same stop order</span></div>
+            <button class="link" data-go="algorithm">Explore greedy decisions →</button>
+          </article>
+        </div>
+      </section>
+      <section id="planner" class="page" hidden>
+        <div class="section-head top">
+          <div><div class="eyebrow">OPERATIONS / ROUTE ENGINE</div><h1>Route planner</h1><p>Plan food pickups, courier deliveries or a traveller itinerary.</p></div>
+          <button class="outline" id="sample">Load sample ↻</button>
+        </div>
+        <div class="planner-grid">
+          <article class="panel">
+            <div class="section-head"><h2>Journey setup</h2><span class="pill">01 / Configure</span></div>
+            <label>Journey mode
+              <select id="scenario">
+                <option value="delivery">Basic route planning</option>
+                <option value="food-delivery">Food delivery partner</option>
+                <option value="courier">Courier delivery partner</option>
+                <option value="traveller">Traveller</option>
+                <option value="waste">Waste collection</option>
+                <option value="rideshare">Ride-sharing simulation</option>
+                <option value="emergency-demo">Emergency routing simulation only</option>
+              </select>
+            </label>
+            <p class="muted small">Food orders require a matching pickup and delivery with the same order ID. Do not enter real customer access codes.</p>
+            <div class="form-grid">
+              <label>Routing source
+                <select id="routeMode"><option value="estimate">Straight-line estimate</option><option value="road">Actual road network (OSRM)</option></select>
+              </label>
+              <label>Objective
+                <select id="objective"><option value="distance">Shortest road distance</option><option value="time">Shortest travel time</option><option value="emissions">Lowest estimated emissions</option><option value="balanced">Balanced weighted score</option></select>
+              </label>
+            </div>
+            <fieldset id="weightSettings" hidden>
+              <legend>Balanced route weights</legend>
+              <div class="weight-grid">
+                <label>Distance<input data-weight="distance" type="number" min="0" max="1" step="0.01" value="0.28"></label>
+                <label>Duration<input data-weight="duration" type="number" min="0" max="1" step="0.01" value="0.24"></label>
+                <label>Deadline<input data-weight="deadline" type="number" min="0" max="1" step="0.01" value="0.18"></label>
+                <label>Priority<input data-weight="priority" type="number" min="0" max="1" step="0.01" value="0.12"></label>
+                <label>Waiting<input data-weight="waiting" type="number" min="0" max="1" step="0.01" value="0.06"></label>
+                <label>Detour<input data-weight="detour" type="number" min="0" max="1" step="0.01" value="0.07"></label>
+                <label>Fuel<input data-weight="fuel" type="number" min="0" max="1" step="0.01" value="0.05"></label>
+              </div>
+              <small>Values are normalized to sum to 1. Shortest-distance mode always selects the closest feasible road stop.</small>
+            </fieldset>
+            <div class="form-grid">
+              <label>Vehicle<select id="vehicle"><option value="diesel">Diesel van</option><option value="petrol">Petrol car</option><option value="electric">Electric vehicle</option></select></label>
+              <label id="effLabel">Efficiency (km/L)<input id="eff" type="number" min="0.1" max="100" step="0.1" value="12"></label>
+              <label id="factorLabel">CO₂ factor (kg/L)<input id="factor" type="number" min="0" max="10" step="0.01" value="2.68"></label>
+              <label id="costLabel">Fuel price (₹/L)<input id="cost" type="number" min="0" max="10000" step="0.1" value="90"></label>
+            </div>
+            <label class="check"><input id="round" type="checkbox" checked> Return to start / warehouse</label>
+            <div class="section-head">
+              <h3>Stops <small id="stopCount"></small></h3>
+              <div><button class="link" id="useGps">Use my location</button> <button class="link" id="add">+ Add stop</button></div>
+            </div>
+            <p class="muted small">Enter coordinates or click the map. Add pickup and delivery stops with a shared order ID. Priority is 1 (low) to 5 (high); deadlines are minutes after departure.</p>
+            <div id="stops"></div>
+            <button id="optimize" class="primary full">Optimize route ↗</button>
+          </article>
+          <article class="panel map-panel">
+            <div class="section-head"><div><h2>Route visualization</h2><small id="mapSource">Add or edit destinations</small></div><span class="pill">● Map</span></div>
+            <div id="map" aria-label="Route map"><div id="fallbackMap"></div></div>
+            <div class="legend"><span><i class="baseline"></i> Original order</span><span><i class="optimized"></i> Greedy order</span></div>
+            <p class="small muted">Road mode shares stop coordinates with OSRM. Estimates are clearly labeled. Map tiles require internet; the schematic is available offline.</p>
+            <div id="result" hidden>
+              <div class="section-head"><h2>Optimization report</h2><button id="save" class="outline">Save route</button></div>
+              <div id="resultStats" class="stats result-stats"></div>
+              <div id="comparison"></div>
+              <h3>Recommended sequence</h3><div id="sequence" class="sequence"></div>
+              <div id="timeline"></div>
+              <div id="deadlineWarnings"></div>
+              <details><summary>Greedy decisions</summary><div id="decisions"></div></details>
+              <button id="csv" class="link">↓ Export CSV report</button>
+              <button id="pdf" class="link">Print / Save PDF</button>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="history" class="page" hidden>
+        <div class="section-head top"><div><div class="eyebrow">WORKSPACE / JOURNEYS</div><h1>Route history</h1><p>Review and manage your saved route analyses.</p></div><button class="primary" data-go="planner">New route +</button></div>
+        <article class="panel"><div id="historyList"></div></article>
+      </section>
+      <section id="impact" class="page" hidden>
+        <div class="section-head top"><div><div class="eyebrow">SUSTAINABILITY / INSIGHTS</div><h1>Carbon analytics</h1><p>Projected savings from saved comparisons, not verified real-world reductions.</p></div></div>
+        <div id="impactStats" class="stats"></div>
+        <article class="panel"><h2>Estimated CO₂ by route</h2><div class="legend"><span><i class="baseline"></i> Baseline</span><span><i class="optimized"></i> Optimized</span></div><div id="impactChart"></div></article>
+        <article class="panel"><div class="section-head"><div><h2>Completed-trip estimates</h2><p class="small muted">Only completed navigation journeys are included in cumulative totals.</p></div><button id="completedCsv" class="link" hidden>↓ Export completed trips CSV</button></div><div id="completedTripStats" class="stats"></div><div id="completedTripHistory"></div></article>
+      </section>
+      <section id="algorithm" class="page" hidden>
+        <div class="section-head top"><div><div class="eyebrow">TRANSPARENCY / GREEDY NEAREST NEIGHBOR</div><h1>Algorithm walkthrough</h1><p>Inspect every selected stop and the road matrix used for the current route.</p></div><button class="outline" data-go="planner">Open route planner</button></div>
+        <article class="panel">
+          <div class="section-head"><h2>Iteration playback</h2><div class="step-controls"><button id="playSteps" class="outline">Play</button><button id="pauseSteps" class="outline">Pause</button><button id="nextStep" class="outline">Next step</button><button id="resetSteps" class="outline">Reset</button></div></div>
+          <div id="algorithmFrame" class="empty">Optimize a route to inspect the greedy selection trace.</div>
+          <div class="split"><div><h3>Original order</h3><div id="originalSequence" class="sequence"></div></div><div><h3>Optimized order</h3><div id="algorithmSequence" class="sequence"></div></div></div>
+        </article>
+        <article class="panel matrix-panel"><h2>Road distance matrix (km)</h2><p class="small muted">Rows are current locations; columns are candidate destinations. An em dash means unreachable.</p><div id="matrixView" class="table-wrap"></div></article>
+      </section>
+      <section id="method" class="page" hidden>
+        <div class="section-head top"><div><div class="eyebrow">TRANSPARENCY / ALGORITHM</div><h1>Methodology</h1><p>Understand what the engine computes, and what its results mean.</p></div></div>
+        <div class="split">
+          <article class="panel">
+            <h2>Constraint-aware greedy routing</h2>
+            <p>At each step, EcoRoute selects the lowest-cost reachable and eligible stop. A customer delivery remains ineligible until its matching order pickup is visited. Shortest-distance and shortest-time modes are lexicographic objectives; balanced mode scores normalized distance, duration, deadline urgency, priority, waiting, detour and fuel components using configurable weights.</p>
+            <p>Deadline feasibility is checked from departure-relative minutes. When a deadline cannot be met, the optimizer reports the late arrival rather than hiding or fabricating it. Pickup preparation, service times and waiting are included in estimated arrival durations.</p>
+            <h3>Limitations</h3>
+            <p>The greedy method is a heuristic and does not guarantee a globally shortest route. Route matrix calls and geometries depend on the selected provider's limits and availability. Road mode uses OSRM road distances/durations without live traffic or provider-supplied closure information. Never rely on estimated deadlines for safety-critical work.</p>
+          </article>
+          <article class="panel">
+            <h2>Carbon and cost model</h2>
+            <p>Energy = distance ÷ efficiency. CO₂ = energy × emission factor. Cost = energy × unit cost. Diesel/petrol values estimate tailpipe CO₂; electric values depend on the selected grid factor. Defaults are illustrative, editable estimates.</p>
+            <h3>Real-world scope</h3>
+            <p>Food, courier and traveller stop sequencing are manual-planning demonstrations. No Swiggy, Zomato, eKart or carrier APIs are connected. GPS tracking and voice guidance remain in Delivery navigation; optimized multi-stop plans are not silently presented as live navigation.</p>
+          </article>
+        </div>
+      </section>
+      <footer>EcoRoute · Sustainable route intelligence <span>Academic / operational prototype · © 2026</span></footer>
+    </main>
+    <dialog id="businessDialog" aria-labelledby="businessDialogTitle">
+      <form id="businessForm">
+        <div class="section-head">
+          <div><div class="eyebrow">BUSINESS WORKSPACE</div><h2 id="businessDialogTitle">Register a business</h2></div>
+          <button type="button" class="outline" id="cancelBusiness">Close</button>
+        </div>
+        <label for="businessName">Business name</label>
+        <input id="businessName" name="businessName" type="text" autocomplete="organization" minlength="2" maxlength="120" required>
+        <p id="businessFormStatus" role="status" aria-live="polite"></p>
+        <button type="submit" class="primary full" id="submitBusiness">Submit for approval</button>
+      </form>
+    </dialog>
+    <dialog id="adminDialog" aria-labelledby="adminDialogTitle">
+      <div class="section-head">
+        <div><div class="eyebrow">SUPER ADMIN</div><h2 id="adminDialogTitle">Business approvals</h2></div>
+        <button type="button" class="outline" id="closeAdmin">Close</button>
+      </div>
+      <div id="adminBusinessList" aria-live="polite"></div>
+    </dialog>
+  </body>
+</html>
